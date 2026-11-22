@@ -46,6 +46,8 @@
 /* USER CODE BEGIN PV */
 volatile uint32_t g_ms;
 
+static volatile uint32_t flag;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -103,7 +105,14 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-		
+		if(flag==1){
+      flag=0;
+      HAL_Delay(20);
+
+      if(HAL_GPIO_ReadPin(KEY_GPIO_Port, KEY_Pin)==GPIO_PIN_RESET){
+        HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
+      }
+    }
   }
 
   /* USER CODE END 3 */
@@ -153,15 +162,9 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
     if(GPIO_Pin!=KEY_Pin)return;
 
-    uint32_t now=g_ms;
-
-    static uint32_t pre=0;
-
-    if(now-pre>20){
-      HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
-      
-    }
-    pre=now;
+    
+    flag=1;
+    
     return;
 }
 
